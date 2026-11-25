@@ -16,9 +16,26 @@ class AuthenticationTest extends TestCase
         $response = $this->get('/login');
 
         $response->assertStatus(200);
-        $response->assertSee('SIPENDEKARKU');
+        $response->assertSee('SIDIKA');
         $response->assertSee('Masuk ke Aplikasi');
-        $response->assertSee('Alamat Email');
+        $response->assertSee('Email atau NISN Siswa');
+    }
+
+    public function test_student_can_authenticate_using_nisn(): void
+    {
+        $student = User::factory()->create([
+            'email' => '202609001@siswa.id',
+            'student_number' => '202609001',
+            'password' => Hash::make('password'),
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => '202609001',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($student);
+        $response->assertRedirect(route('student.dashboard'));
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void

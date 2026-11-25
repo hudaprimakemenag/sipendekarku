@@ -7,8 +7,5 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 
 #[Layout('layouts.app')]
-#[Title('Tahun Ajaran & Semester — SIPENDEKARKU')]
-class AcademicYears extends SchoolAdminAcademicYears
-{
-}
-
+#[Title('Tahun Ajaran & Semester — SIDIKA')]
+class AcademicYears extends SchoolAdminAcademicYears {}

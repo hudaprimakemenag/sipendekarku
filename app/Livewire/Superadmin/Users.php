@@ -163,6 +163,11 @@ class Users extends Component
     {
         $user = User::findOrFail($id);
         $user->update(['password' => Hash::make('password')]);
+
+        if (! $user->roles()->exists()) {
+            $user->assignRole('school_admin');
+        }
+
         $this->message = "Password {$user->name} direset ke 'password'.";
         $this->messageType = 'success';
     }

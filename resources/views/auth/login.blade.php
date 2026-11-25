@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Masuk — SIPENDEKARKU</title>
+    <title>Masuk — SIDIKA</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -457,11 +457,12 @@
             </div>
 
             <h1 class="auth-app-title">
-                SIPENDEKAR<span class="brand-accent">KU</span>
+                SIDIKA
+                <!-- <span class="brand-accent">KU</span> -->
             </h1>
 
             <div class="auth-app-desc-pill">
-                Sistem Informasi Pendidikan Karakter Anak Kulon Progo
+                Sistem Pendidikan Anak Berkarakter
             </div>
 
             <p class="auth-subtitle">Masuk ke akun Anda untuk mencatat dan memonitor pembiasaan karakter peserta didik</p>
@@ -495,17 +496,17 @@
             <form method="POST" action="{{ route('login') }}" id="login-form">
                 @csrf
 
-                {{-- Email Field --}}
+                {{-- Email / NISN Field --}}
                 <div class="auth-form-group">
-                    <label for="email" class="auth-label">Alamat Email</label>
+                    <label for="email" class="auth-label">Email atau NISN Siswa</label>
                     <div class="auth-input-wrap">
                         <span class="auth-input-icon">✉</span>
                         <input 
-                            type="email" 
+                            type="text" 
                             id="email" 
                             name="email" 
                             class="auth-input @error('email') is-invalid @enderror" 
-                            placeholder="nama@sekolah.id" 
+                            placeholder="nama@sekolah.id atau NISN (untuk siswa)" 
                             value="{{ old('email') }}" 
                             required 
                             autofocus 
@@ -589,7 +590,7 @@
         </div>
 
         <footer class="auth-footer">
-            <p>&copy; {{ date('Y') }} <strong>SIPENDEKARKU</strong> · Sistem Informasi Pendidikan Karakter Anak Kulon Progo</p>
+            <p>&copy; {{ date('Y') }} <strong>SIDIKA</strong> · Sistem Pendidikan Anak Berkarakter</p>
             <p class="auth-quote">Kementerian Agama Kabupaten Kulon Progo</p>
         </footer>
     </div>

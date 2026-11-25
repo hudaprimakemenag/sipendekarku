@@ -3,13 +3,7 @@
 use App\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\ReportExportController;
 use App\Livewire\Parent\Dashboard as ParentDashboard;
-use App\Livewire\SchoolAdmin\AcademicYears as AdminAcademicYears;
-use App\Livewire\SchoolAdmin\Classes as AdminClasses;
 use App\Livewire\SchoolAdmin\Dashboard as AdminDashboard;
-use App\Livewire\SchoolAdmin\Parents as AdminParents;
-use App\Livewire\SchoolAdmin\Reports as AdminReports;
-use App\Livewire\SchoolAdmin\Students as AdminStudents;
-use App\Livewire\SchoolAdmin\Teachers as AdminTeachers;
 use App\Livewire\Student\Dashboard as StudentDashboard;
 use App\Livewire\Student\History as StudentHistory;
 use App\Livewire\Student\Leaderboard as StudentLeaderboard;

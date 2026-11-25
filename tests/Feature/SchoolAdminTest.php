@@ -58,16 +58,15 @@ class SchoolAdminTest extends TestCase
         // Test create student and auto-assign
         Livewire::test(Students::class)
             ->set('name', 'Ahmad Dani')
-            ->set('email', 'dani@test.com')
             ->set('studentNumber', '202605999')
             ->set('initialClassId', $class->id)
             ->call('saveStudent');
 
-        $this->assertDatabaseHas('users', ['email' => 'dani@test.com']);
+        $this->assertDatabaseHas('users', ['student_number' => '202605999']);
         $this->assertDatabaseHas('class_students', ['class_id' => $class->id]);
 
         // Test create parent and link to student
-        $student = User::where('email', 'dani@test.com')->first();
+        $student = User::where('student_number', '202605999')->first();
         Livewire::test(Parents::class)
             ->set('name', 'Bpk. Dani')
             ->set('email', 'wali.dani@test.com')
@@ -84,5 +83,66 @@ class SchoolAdminTest extends TestCase
             'parent_id' => $parent->id,
             'student_id' => $student->id,
         ]);
+    }
+
+    public function test_school_admin_can_graduate_and_ungraduate_student(): void
+    {
+        $school = School::create(['code' => 'SCH-GRAD', 'name' => 'SDIT Kelulusan', 'timezone' => 'Asia/Jakarta', 'is_active' => true]);
+        $year = AcademicYear::create(['school_id' => $school->id, 'name' => '2026/2027', 'starts_on' => '2026-07-01', 'ends_on' => '2027-06-30', 'is_active' => true]);
+        $semester = Semester::create(['academic_year_id' => $year->id, 'name' => 'Ganjil', 'starts_on' => '2026-07-01', 'ends_on' => '2026-12-31', 'is_active' => true]);
+
+        $class = SchoolClass::create([
+            'school_id' => $school->id,
+            'academic_year_id' => $year->id,
+            'name' => 'Kelas 6A',
+            'grade_level' => 6,
+        ]);
+
+        $admin = User::factory()->create(['school_id' => $school->id, 'name' => 'Admin Sekolah']);
+        $admin->syncRoles(['school_admin']);
+
+        $student = User::factory()->create([
+            'school_id' => $school->id,
+            'name' => 'Siswa Akhir',
+            'student_number' => '00899999',
+            'graduated_at' => null,
+        ]);
+        $student->syncRoles(['student']);
+
+        $assignment = $student->classAssignments()->create([
+            'class_id' => $class->id,
+            'semester_id' => $semester->id,
+            'assigned_at' => now(),
+            'left_at' => null,
+        ]);
+
+        $this->actingAs($admin);
+
+        // Graduate student
+        Livewire::test(Students::class)
+            ->call('graduateStudent', $student->id)
+            ->assertSee('berhasil ditandai sebagai lulus');
+
+        $student->refresh();
+        $assignment->refresh();
+
+        $this->assertNotNull($student->graduated_at);
+        $this->assertNotNull($assignment->left_at);
+
+        // Test filter status
+        Livewire::test(Students::class)
+            ->set('filterStatus', 'active')
+            ->assertDontSee('Siswa Akhir')
+            ->set('filterStatus', 'graduated')
+            ->assertSee('Siswa Akhir')
+            ->assertSee('Lulus / Alumni');
+
+        // Ungraduate student
+        Livewire::test(Students::class)
+            ->call('ungraduateStudent', $student->id)
+            ->assertSee('Status kelulusan siswa Siswa Akhir berhasil dibatalkan');
+
+        $student->refresh();
+        $this->assertNull($student->graduated_at);
     }
 }

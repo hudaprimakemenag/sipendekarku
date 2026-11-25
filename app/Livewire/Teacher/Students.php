@@ -7,8 +7,5 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 
 #[Layout('layouts.app')]
-#[Title('Kelola Siswa & Penempatan — SIPENDEKARKU')]
-class Students extends SchoolAdminStudents
-{
-}
-
+#[Title('Kelola Siswa & Penempatan — SIDIKA')]
+class Students extends SchoolAdminStudents {}

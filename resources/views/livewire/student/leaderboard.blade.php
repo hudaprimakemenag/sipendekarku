@@ -1,4 +1,19 @@
 <div>
+    <style>
+        .leaderboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .leaderboard-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+    </style>
+
     <div class="panel-header">
         <div>
             <p class="eyebrow">LEADERBOARD & RIWAYAT POIN</p>
@@ -9,7 +24,7 @@
         </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <div class="leaderboard-grid">
         <!-- Left: Leaderboard -->
         <div class="panel">
             <div class="panel-header">

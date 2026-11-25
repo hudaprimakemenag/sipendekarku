@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Teacher\AcademicYears;
 use App\Livewire\Teacher\Classes;
 use App\Livewire\Teacher\Parents;
-use App\Livewire\Teacher\SchoolReports;
 use App\Livewire\Teacher\Students;
 use App\Livewire\Teacher\Teachers;
 use App\Models\AcademicYear;
@@ -84,16 +82,15 @@ class TeacherManagementModulesTest extends TestCase
         // 2. Manage Student
         Livewire::test(Students::class)
             ->set('name', 'Budi Santoso')
-            ->set('email', 'budi@test.com')
             ->set('studentNumber', '202606001')
             ->set('initialClassId', $class->id)
             ->call('saveStudent');
 
-        $this->assertDatabaseHas('users', ['email' => 'budi@test.com']);
+        $this->assertDatabaseHas('users', ['student_number' => '202606001']);
         $this->assertDatabaseHas('class_students', ['class_id' => $class->id]);
 
         // 3. Manage Parent
-        $student = User::where('email', 'budi@test.com')->first();
+        $student = User::where('student_number', '202606001')->first();
         Livewire::test(Parents::class)
             ->set('name', 'Wali Budi')
             ->set('email', 'wali.budi@test.com')
@@ -136,4 +133,3 @@ class TeacherManagementModulesTest extends TestCase
         $this->get(route('teacher.school-reports'))->assertStatus(403);
     }
 }
-

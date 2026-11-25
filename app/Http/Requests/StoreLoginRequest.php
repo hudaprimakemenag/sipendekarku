@@ -27,7 +27,7 @@ class StoreLoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string'],
             'password' => ['required', 'string'],
             'remember' => ['nullable', 'boolean'],
         ];
@@ -41,8 +41,7 @@ class StoreLoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+            'email.required' => 'Email atau NISN wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
         ];
     }
@@ -56,10 +55,22 @@ class StoreLoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $credentials = $this->only('email', 'password');
+        $loginInput = trim($this->input('email'));
+        $password = $this->input('password');
         $remember = $this->boolean('remember');
 
-        if (! Auth::attempt($credentials, $remember)) {
+        // Check if format is email or NISN / student_number
+        $isEmail = filter_var($loginInput, FILTER_VALIDATE_EMAIL);
+        $primaryField = $isEmail ? 'email' : 'student_number';
+
+        $authenticated = Auth::attempt([$primaryField => $loginInput, 'password' => $password], $remember);
+
+        if (! $authenticated) {
+            $secondaryField = $primaryField === 'email' ? 'student_number' : 'email';
+            $authenticated = Auth::attempt([$secondaryField => $loginInput, 'password' => $password], $remember);
+        }
+
+        if (! $authenticated) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

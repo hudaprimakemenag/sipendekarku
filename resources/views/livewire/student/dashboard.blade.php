@@ -1,7 +1,7 @@
 <div>
     <section class="welcome">
         <div>
-            <p class="eyebrow">{{ now()->translatedFormat('l, d F Y') }} <span>•</span> SIPENDEKARKU</p>
+            <p class="eyebrow">{{ now()->translatedFormat('l, d F Y') }} <span>
             <h1>Assalamu'alaikum, {{ auth()->user()->name }} <span>🌿</span></h1>
             <p class="subtle">Yuk, isi mutaba'ah hari ini dengan jujur, istiqomah, dan penuh semangat.</p>
         </div>
@@ -60,19 +60,76 @@
             </div>
 
             <!-- Category Tabs -->
-            <div class="tabs" role="tablist">
-                <button type="button" class="tab {{ $activeGroup === 'all' ? 'active' : '' }}" wire:click="selectGroup('all')">
-                    Semua <b>{{ count($activities) }}</b>
+            <div class="tabs-nav-wrapper" x-data="{
+                canScrollLeft: false,
+                canScrollRight: false,
+                checkScroll() {
+                    const el = this.$refs.tabNav;
+                    if (!el) return;
+                    this.canScrollLeft = el.scrollLeft > 5;
+                    this.canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 5);
+                },
+                scrollRight() {
+                    this.$refs.tabNav.scrollBy({ left: 180, behavior: 'smooth' });
+                },
+                scrollLeft() {
+                    this.$refs.tabNav.scrollBy({ left: -180, behavior: 'smooth' });
+                }
+            }" x-init="$nextTick(() => checkScroll()); window.addEventListener('resize', () => checkScroll())">
+                <button 
+                    type="button" 
+                    class="tabs-scroll-btn tabs-scroll-left" 
+                    x-show="canScrollLeft" 
+                    x-cloak 
+                    @click="scrollLeft()" 
+                    aria-label="Scroll tab ke kiri"
+                    title="Scroll ke kiri"
+                >
+                    ‹
                 </button>
-                @foreach ($groups as $grp)
-                    @php
-                        $grpSlug = strtolower($grp->name);
-                        $countGrp = count(array_filter($activities, fn($a) => $a['group_name'] === $grpSlug));
-                    @endphp
-                    <button type="button" class="tab {{ $activeGroup === $grpSlug ? 'active' : '' }}" wire:click="selectGroup('{{ $grpSlug }}')">
-                        {{ $grp->name }} <b>{{ $countGrp }}</b>
+
+                <div 
+                    class="tabs" 
+                    role="tablist" 
+                    x-ref="tabNav"
+                    @scroll.passive="checkScroll()"
+                    @wheel.passive="if ($refs.tabNav.scrollWidth > $refs.tabNav.clientWidth) { $refs.tabNav.scrollLeft += ($event.deltaY || $event.deltaX); checkScroll(); }"
+                >
+                    <button 
+                        type="button" 
+                        class="tab {{ $activeGroup === 'all' ? 'active' : '' }}" 
+                        wire:click="selectGroup('all')"
+                        @click="$el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })"
+                    >
+                        Semua <b>{{ count($activities) }}</b>
                     </button>
-                @endforeach
+                    @foreach ($groups as $grp)
+                        @php
+                            $grpSlug = strtolower($grp->name);
+                            $countGrp = count(array_filter($activities, fn($a) => $a['group_name'] === $grpSlug));
+                        @endphp
+                        <button 
+                            type="button" 
+                            class="tab {{ $activeGroup === $grpSlug ? 'active' : '' }}" 
+                            wire:click="selectGroup('{{ $grpSlug }}')"
+                            @click="$el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })"
+                        >
+                            {{ $grp->name }} <b>{{ $countGrp }}</b>
+                        </button>
+                    @endforeach
+                </div>
+
+                <button 
+                    type="button" 
+                    class="tabs-scroll-btn tabs-scroll-right" 
+                    x-show="canScrollRight" 
+                    x-cloak 
+                    @click="scrollRight()" 
+                    aria-label="Scroll tab ke kanan"
+                    title="Scroll ke kanan"
+                >
+                    ›
+                </button>
             </div>
 
             <!-- Activity Items List -->
