@@ -1,5 +1,0 @@
-RewriteEngine on
-RewriteCond %{HTTP_HOST} ^sipendekarku.kemenagkulonprogo.com$ [NC,OR]
-RewriteCond %{HTTP_HOST} ^sipendekarku.kemenagkulonprogo.com$
-RewriteCond %{REQUEST_URI} !public/
-RewriteRule (.*) /public/$1 [L]
