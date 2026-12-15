@@ -13,7 +13,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Superadmin Dashboard — SIPENDEKARKU')]
+#[Title('Superadmin Dashboard — SIDIKA')]
 class Dashboard extends Component
 {
     public function render()

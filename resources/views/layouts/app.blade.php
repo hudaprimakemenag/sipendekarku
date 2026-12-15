@@ -323,7 +323,7 @@
             <div class="school">
                 <span class="school-icon">⌂</span>
                 <div>
-                    <b>{{ $school?->name ?? 'Pusat SIPENDEKARKU' }}</b>
+                    <b>{{ $school?->name ?? 'Pusat SIDIKA' }}</b>
                     <small>{{ $academicYear?->name ?? '2026/2027' }} · {{ $semester?->name ?? 'Ganjil' }}</small>
                 </div>
             </div>

@@ -78,11 +78,16 @@
                                         @endif
                                     </td>
                                     <td style="text-align: right;">
-                                        @if (! $sem->is_active)
-                                            <button type="button" class="btn btn-sm btn-secondary" wire:click="toggleSemesterActive({{ $sem->id }})">
-                                                Aktifkan
+                                        <div style="display: inline-flex; gap: 6px;">
+                                            <button type="button" class="btn btn-sm btn-secondary" wire:click="openEditSemester({{ $sem->id }})">
+                                                Edit
                                             </button>
-                                        @endif
+                                            @if (! $sem->is_active)
+                                                <button type="button" class="btn btn-sm btn-secondary" wire:click="toggleSemesterActive({{ $sem->id }})">
+                                                    Aktifkan
+                                                </button>
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
@@ -145,7 +150,7 @@
         <div class="modal-overlay">
             <div class="modal-dialog">
                 <div class="modal-header">
-                    <h3 class="modal-title">Tambah Semester</h3>
+                    <h3 class="modal-title">{{ $editingSemesterId ? 'Edit Semester' : 'Tambah Semester' }}</h3>
                     <button type="button" class="sidebar-close-btn" style="display:grid;" wire:click="$set('showSemesterModal', false)">✕</button>
                 </div>
                 <div class="modal-body">
