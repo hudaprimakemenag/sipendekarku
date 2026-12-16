@@ -7,6 +7,7 @@ use App\Livewire\Teacher\Parents;
 use App\Livewire\Teacher\Students;
 use App\Livewire\Teacher\Teachers;
 use App\Models\AcademicYear;
+use App\Models\ClassStudent;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Semester;
@@ -131,5 +132,46 @@ class TeacherManagementModulesTest extends TestCase
         $this->get(route('teacher.students'))->assertStatus(403);
         $this->get(route('teacher.parents'))->assertStatus(403);
         $this->get(route('teacher.school-reports'))->assertStatus(403);
+    }
+
+    public function test_teacher_classes_does_not_double_count_students_across_semesters(): void
+    {
+        $school = School::create(['code' => 'SCH-05', 'name' => 'SDIT Kelas Count', 'timezone' => 'Asia/Jakarta', 'is_active' => true]);
+        $year = AcademicYear::create(['school_id' => $school->id, 'name' => '2026/2027', 'starts_on' => '2026-07-01', 'ends_on' => '2027-06-30', 'is_active' => true]);
+        $ganjil = Semester::create(['academic_year_id' => $year->id, 'name' => 'Ganjil', 'starts_on' => '2026-07-01', 'ends_on' => '2026-12-20', 'is_active' => false]);
+        $genap = Semester::create(['academic_year_id' => $year->id, 'name' => 'Genap', 'starts_on' => '2027-01-04', 'ends_on' => '2027-06-30', 'is_active' => true]);
+
+        $class = SchoolClass::create([
+            'school_id' => $school->id,
+            'academic_year_id' => $year->id,
+            'name' => 'Kelas 5A',
+            'grade_level' => 5,
+            'is_active' => true,
+        ]);
+
+        $student = User::factory()->create(['school_id' => $school->id]);
+        $student->syncRoles(['student']);
+
+        ClassStudent::create([
+            'class_id' => $class->id,
+            'student_id' => $student->id,
+            'semester_id' => $ganjil->id,
+            'assigned_at' => '2026-07-14',
+        ]);
+
+        ClassStudent::create([
+            'class_id' => $class->id,
+            'student_id' => $student->id,
+            'semester_id' => $genap->id,
+            'assigned_at' => '2027-01-04',
+        ]);
+
+        $teacher = User::factory()->create(['school_id' => $school->id]);
+        $teacher->syncRoles(['teacher']);
+
+        $this->actingAs($teacher);
+
+        Livewire::test(Classes::class)
+            ->assertSeeHtml('<b style="color: var(--dark);">1</b> Siswa');
     }
 }

@@ -35,8 +35,19 @@
                 <tbody>
                     @forelse ($classes as $c)
                         @php
-                            $students = $c->classStudents->whereNull('left_at');
-                            $teachers = $c->classTeachers->whereNull('unassigned_at');
+                            $targetSemesterId = ($c->academic_year_id === $activeYear?->id)
+                                ? $activeSemester?->id
+                                : $c->academicYear?->activeSemester?->id;
+
+                            $students = $c->classStudents
+                                ->whereNull('left_at')
+                                ->when($targetSemesterId, fn ($col) => $col->where('semester_id', $targetSemesterId))
+                                ->unique('student_id');
+
+                            $teachers = $c->classTeachers
+                                ->whereNull('unassigned_at')
+                                ->when($targetSemesterId, fn ($col) => $col->where('semester_id', $targetSemesterId))
+                                ->unique('teacher_id');
                         @endphp
                         <tr>
                             <td>

@@ -309,7 +309,7 @@ class Students extends Component
             $query->whereNotNull('graduated_at');
         }
 
-        $students = $query->paginate(15);
+        $students = $query->paginate(15)->onEachSide(1);
 
         $classes = SchoolClass::where('school_id', $school?->id)
             ->when($activeYear, fn ($q) => $q->where('academic_year_id', $activeYear->id))

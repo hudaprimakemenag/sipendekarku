@@ -165,7 +165,7 @@
         </div>
 
         <div style="margin-top: 16px;">
-            {{ $students->links() }}
+            {{ $students->links('vendor.pagination.compact') }}
         </div>
     </div>
 

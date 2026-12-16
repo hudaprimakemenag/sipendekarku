@@ -86,9 +86,10 @@ class Classes extends Component
     {
         $school = Auth::user()->school;
         $activeYear = $school?->activeAcademicYear;
+        $activeSemester = $activeYear?->activeSemester;
 
         $classes = SchoolClass::where('school_id', $school?->id)
-            ->with(['academicYear', 'classStudents.student', 'classTeachers.teacher'])
+            ->with(['academicYear.activeSemester', 'classStudents.student', 'classTeachers.teacher'])
             ->orderBy('grade_level')
             ->orderBy('name')
             ->get();
@@ -99,6 +100,7 @@ class Classes extends Component
             'classes' => $classes,
             'years' => $years,
             'activeYear' => $activeYear,
+            'activeSemester' => $activeSemester,
         ]);
     }
 }

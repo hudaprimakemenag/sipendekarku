@@ -1,9 +1,9 @@
 @if ($paginator->hasPages())
-    <nav style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;" aria-label="Pagination">
+    <nav style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px;" aria-label="Pagination">
         <span style="color: var(--slate-500);">
             {{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} dari {{ $paginator->total() }} data
         </span>
-        <div style="display: flex; align-items: center; gap: 4px;">
+        <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
             {{-- Previous --}}
             @if ($paginator->onFirstPage())
                 <span style="padding: 4px 10px; border: 1px solid var(--slate-200, #e2e8f0); border-radius: 6px; color: var(--slate-300, #cbd5e1); cursor: not-allowed; font-size: 12px;">‹ Prev</span>
