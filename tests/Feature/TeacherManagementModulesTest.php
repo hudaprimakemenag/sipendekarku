@@ -8,6 +8,7 @@ use App\Livewire\Teacher\Students;
 use App\Livewire\Teacher\Teachers;
 use App\Models\AcademicYear;
 use App\Models\ClassStudent;
+use App\Models\ClassTeacher;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Semester;
@@ -173,5 +174,45 @@ class TeacherManagementModulesTest extends TestCase
 
         Livewire::test(Classes::class)
             ->assertSeeHtml('<b style="color: var(--dark);">1</b> Siswa');
+    }
+
+    public function test_assigning_teacher_to_already_assigned_class_updates_instead_of_inserting_duplicate(): void
+    {
+        $school = School::create(['code' => 'SCH-06', 'name' => 'SDIT Guru Assign', 'timezone' => 'Asia/Jakarta', 'is_active' => true]);
+        $year = AcademicYear::create(['school_id' => $school->id, 'name' => '2026/2027', 'starts_on' => '2026-07-01', 'ends_on' => '2027-06-30', 'is_active' => true]);
+        $semester = Semester::create(['academic_year_id' => $year->id, 'name' => 'Genap', 'starts_on' => '2027-01-04', 'ends_on' => '2027-06-30', 'is_active' => true]);
+
+        $class = SchoolClass::create([
+            'school_id' => $school->id,
+            'academic_year_id' => $year->id,
+            'name' => 'Kelas 5A',
+            'grade_level' => 5,
+            'is_active' => true,
+        ]);
+
+        $teacher = User::factory()->create(['school_id' => $school->id, 'name' => 'Ustadz Fauzi']);
+        $teacher->syncRoles(['teacher']);
+
+        $this->actingAs($teacher);
+
+        // First assignment -> insert
+        Livewire::test(Teachers::class)
+            ->call('openAssign', $teacher->id)
+            ->set('selectedClassId', $class->id)
+            ->set('selectedSemesterId', $semester->id)
+            ->call('saveAssignment')
+            ->assertHasNoErrors();
+
+        $this->assertSame(1, ClassTeacher::where('teacher_id', $teacher->id)->where('class_id', $class->id)->where('semester_id', $semester->id)->count());
+
+        // Second assignment to same class & semester -> update (no duplicate)
+        Livewire::test(Teachers::class)
+            ->call('openAssign', $teacher->id)
+            ->set('selectedClassId', $class->id)
+            ->set('selectedSemesterId', $semester->id)
+            ->call('saveAssignment')
+            ->assertHasNoErrors();
+
+        $this->assertSame(1, ClassTeacher::where('teacher_id', $teacher->id)->where('class_id', $class->id)->where('semester_id', $semester->id)->count());
     }
 }

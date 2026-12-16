@@ -117,11 +117,22 @@
                     <button type="button" class="sidebar-close-btn" style="display:grid;" wire:click="$set('showAssignModal', false)">✕</button>
                 </div>
                 <div class="modal-body">
+                    @php
+                        $assignedClassIds = $teachers
+                            ->firstWhere('id', $selectedTeacherId)
+                            ?->teachingAssignments
+                            ->where('semester_id', $selectedSemesterId)
+                            ->whereNull('unassigned_at')
+                            ->pluck('class_id')
+                            ->all() ?? [];
+                    @endphp
                     <div class="form-group">
                         <label>Pilih Kelas</label>
                         <select class="form-control" wire:model="selectedClassId">
                             @foreach ($classes as $cl)
-                                <option value="{{ $cl->id }}">{{ $cl->name }} (Tingkat {{ $cl->grade_level }})</option>
+                                <option value="{{ $cl->id }}">
+                                    {{ $cl->name }} (Tingkat {{ $cl->grade_level }}){{ in_array($cl->id, $assignedClassIds) ? ' — Sudah ditugaskan (akan diperbarui)' : '' }}
+                                </option>
                             @endforeach
                         </select>
                         @error('selectedClassId') <span class="form-error">{{ $message }}</span> @enderror

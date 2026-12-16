@@ -4,6 +4,7 @@ namespace App\Livewire\Superadmin;
 
 use App\Models\School;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -170,6 +171,26 @@ class Users extends Component
 
         $this->message = "Password {$user->name} direset ke 'password'.";
         $this->messageType = 'success';
+    }
+
+    public function loginAs(int $id): mixed
+    {
+        abort_unless(Auth::user()?->hasRole('superadmin'), 403);
+
+        $targetUser = User::findOrFail($id);
+
+        if ($targetUser->id === Auth::id()) {
+            $this->message = 'Anda sudah login menggunakan akun ini.';
+            $this->messageType = 'warning';
+
+            return null;
+        }
+
+        session()->put('impersonator_id', Auth::id());
+        Auth::login($targetUser);
+        session()->regenerate();
+
+        return $this->redirectRoute($targetUser->dashboardRoute());
     }
 
     public function render()

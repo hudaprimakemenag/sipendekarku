@@ -135,6 +135,12 @@
                             </td>
                             <td style="text-align: right;">
                                 <div style="display: inline-flex; gap: 4px;">
+                                    @if ($user->id !== auth()->id())
+                                        <button type="button" class="btn btn-sm btn-primary" wire:click="loginAs({{ $user->id }})"
+                                                title="Login sebagai {{ $user->name }}">
+                                            Login As
+                                        </button>
+                                    @endif
                                     <button type="button" class="btn btn-sm btn-secondary" wire:click="openEdit({{ $user->id }})">
                                         Edit
                                     </button>

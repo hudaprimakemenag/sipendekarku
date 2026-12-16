@@ -32,6 +32,7 @@ Route::middleware('guest')->group(function () {
 /* ── Authenticated routes ─────────────────────────────────────────────── */
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::post('/impersonate/leave', [AuthenticatedSessionController::class, 'leaveImpersonation'])->name('impersonate.leave');
 
     // Root redirect based on role
     Route::get('/', [AuthenticatedSessionController::class, 'redirect'])->name('dashboard');

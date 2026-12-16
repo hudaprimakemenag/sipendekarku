@@ -420,6 +420,26 @@
 
         <!-- Main Content -->
         <main>
+            @if (session()->has('impersonator_id'))
+                <div style="background: #fef3c7; border-bottom: 1px solid #fcd34d; color: #92400e; padding: 8px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px;">
+                    <span>
+                        <strong>Mode Login As:</strong> Anda sedang login sebagai <b>{{ $user?->name }}</b>
+                        ({{ match($role) {
+                            'superadmin' => 'Superadmin',
+                            'school_admin' => 'Admin Sekolah',
+                            'teacher' => 'Guru Pengampu',
+                            'parent' => 'Wali Murid',
+                            default => 'Siswa',
+                        } }}).
+                    </span>
+                    <form method="POST" action="{{ route('impersonate.leave') }}" style="margin: 0;">
+                        @csrf
+                        <button type="submit" class="btn btn-sm" style="background: #92400e; color: #ffffff; border: none; padding: 4px 12px; font-size: 12px;">
+                            ← Kembali ke Superadmin
+                        </button>
+                    </form>
+                </div>
+            @endif
             <header class="topbar">
                 <button class="menu-btn" @click="menuOpen = !menuOpen" aria-label="Buka menu">☰</button>
                 <div class="breadcrumb">

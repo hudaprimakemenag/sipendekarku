@@ -70,37 +70,61 @@ class Teachers extends Component
 
     public function openAssign(int $teacherId): void
     {
+        $this->resetValidation();
         $school = Auth::user()->school;
-        $activeSemester = $school?->activeAcademicYear?->activeSemester;
+        $activeYear = $school?->activeAcademicYear;
+        $activeSemester = $activeYear?->activeSemester;
 
-        $this->selectedTeacherId = $teacherId;
+        $teacher = User::role('teacher')->where('school_id', $school->id)->findOrFail($teacherId);
+
+        $this->selectedTeacherId = $teacher->id;
         $this->selectedSemesterId = $activeSemester?->id;
-        $this->selectedClassId = SchoolClass::where('school_id', $school->id)->first()?->id;
+        $this->selectedClassId = SchoolClass::where('school_id', $school->id)
+            ->when($activeYear, fn ($q) => $q->where('academic_year_id', $activeYear->id))
+            ->first()?->id;
         $this->showAssignModal = true;
     }
 
     public function saveAssignment(): void
     {
+        $school = Auth::user()->school;
+
         $this->validate([
             'selectedTeacherId' => 'required|exists:users,id',
             'selectedClassId' => 'required|exists:classes,id',
             'selectedSemesterId' => 'required|exists:semesters,id',
         ]);
 
-        ClassTeacher::updateOrCreate(
-            [
-                'class_id' => $this->selectedClassId,
-                'teacher_id' => $this->selectedTeacherId,
-                'semester_id' => $this->selectedSemesterId,
-            ],
-            [
+        $teacher = User::role('teacher')->where('school_id', $school->id)->findOrFail($this->selectedTeacherId);
+        $class = SchoolClass::where('school_id', $school->id)->findOrFail($this->selectedClassId);
+        $semester = Semester::whereHas('academicYear', fn ($q) => $q->where('school_id', $school->id))
+            ->findOrFail($this->selectedSemesterId);
+
+        $existingAssignment = ClassTeacher::where('class_id', $class->id)
+            ->where('teacher_id', $teacher->id)
+            ->where('semester_id', $semester->id)
+            ->first();
+
+        if ($existingAssignment) {
+            $existingAssignment->update([
                 'assigned_at' => now(),
                 'unassigned_at' => null,
-            ]
-        );
+            ]);
+
+            $this->message = "Penugasan guru {$teacher->name} di kelas {$class->name} berhasil diperbarui.";
+        } else {
+            ClassTeacher::create([
+                'class_id' => $class->id,
+                'teacher_id' => $teacher->id,
+                'semester_id' => $semester->id,
+                'assigned_at' => now(),
+                'unassigned_at' => null,
+            ]);
+
+            $this->message = "Penugasan guru {$teacher->name} ke kelas {$class->name} berhasil ditambahkan.";
+        }
 
         $this->showAssignModal = false;
-        $this->message = 'Penugasan guru ke kelas berhasil disimpan.';
     }
 
     public function unassign(int $assignmentId): void

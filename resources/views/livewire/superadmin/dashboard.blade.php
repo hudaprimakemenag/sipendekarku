@@ -148,5 +148,11 @@
                 </tbody>
             </table>
         </div>
+
+        @if ($schools->hasPages())
+            <div style="padding: 12px 16px; border-top: 1px solid var(--line);">
+                {{ $schools->links('vendor.pagination.compact') }}
+            </div>
+        @endif
     </div>
 </div>

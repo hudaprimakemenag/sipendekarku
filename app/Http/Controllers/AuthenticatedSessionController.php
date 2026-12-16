@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLoginRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,5 +51,22 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login')->with('status', 'Anda telah berhasil keluar.');
+    }
+
+    /**
+     * Return from impersonation back to the original superadmin account.
+     */
+    public function leaveImpersonation(Request $request): RedirectResponse
+    {
+        $impersonatorId = $request->session()->pull('impersonator_id');
+        abort_unless($impersonatorId, 403);
+
+        $impersonator = User::findOrFail($impersonatorId);
+        abort_unless($impersonator->hasRole('superadmin'), 403);
+
+        Auth::login($impersonator);
+        $request->session()->regenerate();
+
+        return redirect()->route('superadmin.users')->with('status', 'Berhasil kembali ke akun Superadmin.');
     }
 }

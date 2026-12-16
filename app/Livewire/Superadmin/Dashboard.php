@@ -11,11 +11,14 @@ use Carbon\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 #[Title('Superadmin Dashboard — SIDIKA')]
 class Dashboard extends Component
 {
+    use WithPagination;
+
     public function render()
     {
         $totalSchools = School::count();
@@ -35,7 +38,10 @@ class Dashboard extends Component
         $totalGroups = ActivityGroup::count();
         $totalItems = ActivityItem::count();
 
-        $schools = School::withCount(['users', 'classes'])->get();
+        $schools = School::withCount(['users', 'classes'])
+            ->orderBy('name')
+            ->paginate(10)
+            ->onEachSide(1);
 
         return view('livewire.superadmin.dashboard', [
             'totalSchools' => $totalSchools,
